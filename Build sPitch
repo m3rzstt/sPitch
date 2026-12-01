@@ -1,0 +1,31 @@
+name: Build sPitch
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  dsp-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run engine tests
+        run: |
+          g++ -O2 -std=c++17 Tests/engine_test.cpp -o engine_test
+          ./engine_test
+
+  vst3-windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - name: Build VST3 (Release)
+        run: cmake --build build --config Release --target sPitch_VST3 --parallel
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: sPitch-VST3-win-x64
+          path: build/sPitch_artefacts/Release/VST3/sPitch.vst3
